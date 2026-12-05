@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEX DROP — Streetwear Storefront</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Oswald, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              black: '#0D0D0D',
+              charcoal: '#161616',
+              paper: '#F4F4F2',
+              ash: '#E6E6E2',
+              muted: '#6E6E6A',
+            }
+          },
+          animation: {
+            marquee: 'marquee 26s linear infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Фірмова текстура паперу/гранжу з дрібними чорними бризками */
+    body {
+      background-color: #F4F4F2;
+      color: #0D0D0D;
+      background-image:
+        radial-gradient(rgba(13, 13, 13, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(13, 13, 13, 0.04) 1.5px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    /* Ефект масивного гранж-друку на головному логотипі */
+    .grunge-title {
+      letter-spacing: -0.02em;
+      text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F4F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0D0D0D;
+    }
+
+    /* Приховування скролу для табів */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-black selection:text-white">
+
+  <!-- 1. ВЕРХНІЙ ІНФОРМАЦІЙНИЙ РЯДОК -->
+  <div id="topAnnouncementBar" class="bg-brand-black text-white text-[11px] sm:text-xs font-mono tracking-wider uppercase py-2 px-4 text-center border-b border-neutral-800">
+    НОВІ НАДХОДЖЕННЯ • ВІДПРАВКА ПО УКРАЇНІ 1–2 ДНІ • TELEGRAM STORE
+  </div>
+
+      <!-- Логотип (5 швидких кліків відкривають вхід в адмінку) -->
+      <div class="flex items-center gap-3 group select-none">
+        <div id="headerBrandName" onclick="handleSecretAdminTap('логотип')"
+             title="FLEX DROP"
+             class="bg-brand-black text-white px-2.5 py-1 font-display text-2xl sm:text-3xl font-bold tracking-tight uppercase leading-none rounded-sm group-hover:bg-neutral-800 transition cursor-pointer">
+          FLEX DROP
+        </div>
+        <span onclick="handleSecretAdminTap('UA 245')"
+              class="hidden xl:inline-block font-mono text-[10px] uppercase tracking-widest text-brand-muted border border-brand-black/30 px-1.5 py-0.5 rounded-sm cursor-pointer">
+          UA 245 // EST. 2026
+        </span>
+      </div>
+
+      <!-- Навігація (Десктоп) -->
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-bold uppercase tracking-wider">
+        <a href="#catalog" class="hover:underline underline-offset-4 decoration-2">Каталог</a>
+        <a href="#combos" class="hover:underline underline-offset-4 decoration-2">Комбо-луки</a>
+        <a href="#how-to-order" class="hover:underline underline-offset-4 decoration-2">Як замовити</a>
+        <a href="#reviews" class="hover:underline underline-offset-4 decoration-2">Відгуки</a>
+        <a href="#faq" class="hover:underline underline-offset-4 decoration-2">FAQ</a>
+      </nav>
+
+      <!-- Кнопки дій: Адмін-панель + Telegram + Кошик -->
+      <div class="flex items-center gap-2">
+        <!-- Кнопка відкриття Адмін-панелі -->
+        <button onclick="openSettingsModal('products')"
+                title="Редагувати фото, ціни, описи та посилання"
+                class="inline-flex items-center gap-1.5 bg-white text-brand-black border-2 border-brand-black px-2.5 sm:px-3 py-2 rounded-md text-xs font-mono font-bold uppercase hover:bg-brand-black hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Адмін</span>
+      <!-- Кнопки дій: Telegram + Кошик (кнопка Адмін прихована від покупців) -->
+      <div class="flex items-center gap-2">
+        <a id="headerAdminLink" href="https://t.me/flexdrop_admin" target="_blank" rel="noopener noreferrer"
+           class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase border-2 border-brand-black rounded-md bg-brand-paper hover:bg-brand-black hover:text-white transition">
+          <span>@flexdrop_admin</span>
+        </a>
+
+        <button onclick="toggleCart(true)"
+                class="relative inline-flex items-center gap-2 bg-brand-black text-white border-2 border-brand-black px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wide hover:bg-neutral-800 active:scale-[0.98] transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden xs:inline">Кошик</span>
+          <span id="cartCountBadge" class="bg-white text-brand-black font-mono text-xs font-extrabold px-1.5 py-0.5 rounded-sm leading-none">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобільна швидка навігація під шапкою -->
+    <div class="lg:hidden border-t border-brand-black/15 px-4 py-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider bg-brand-paper overflow-x-auto no-scrollbar gap-4">
+      <a href="#catalog" class="whitespace-nowrap py-0.5">Каталог</a>
+      <a href="#combos" class="whitespace-nowrap py-0.5">Комбо-луки</a>
+      <a href="#how-to-order" class="whitespace-nowrap py-0.5">Як замовити</a>
+      <a href="#reviews" class="whitespace-nowrap py-0.5">Відгуки</a>
+      <a href="#community" class="whitespace-nowrap py-0.5">Telegram</a>
+    </div>
+  </header>
+
+  <!-- 3. HERO СЕКЦІЯ (ГОЛОВНИЙ ЕКРАН) -->
+  <section class="relative overflow-hidden border-b-2 border-brand-black">
+    <!-- Декоративні бризки гранжу -->
+    <div class="pointer-events-none absolute -top-10 -right-10 w-80 h-80 opacity-15">
+      <svg viewBox="0 0 200 200" fill="currentColor">
+        <circle cx="95" cy="80" r="14" />
+        <circle cx="130" cy="65" r="7" />
+        <circle cx="115" cy="110" r="10" />
+        <circle cx="70" cy="115" r="5" />
+        <circle cx="150" cy="95" r="4" />
+        <circle cx="85" cy="45" r="6" />
+        <circle cx="140" cy="130" r="8" />
+        <circle cx="60" cy="70" r="3" />
+        <circle cx="165" cy="50" r="5" />
+        <circle cx="105" cy="145" r="4" />
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- Ліва колонка: Заголовок і кнопки -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center gap-2 bg-white border-2 border-brand-black px-3 py-1 rounded-sm shadow-[3px_3px_0px_#0D0D0D]">
+              <span class="w-2 h-2 rounded-full bg-brand-black animate-pulse"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">DROP 01 // В НАЯВНОСТІ</span>
+            </div>
+            <span class="font-mono text-xs uppercase bg-brand-black text-white px-2.5 py-1 rounded-sm">
+              14 ПОЗИЦІЙ У КАТАЛОЗІ
+            </span>
+          </div>
+
+          <h1 id="heroTitleDisplay" class="font-display text-6xl sm:text-7xl lg:text-8xl font-bold uppercase leading-[0.9] tracking-tight grunge-title">
+            FLEX<br />
+            <span class="inline-flex flex-wrap items-center gap-3">
+              DROP
+              <span class="text-xs sm:text-sm font-mono font-bold tracking-widest bg-brand-black text-white px-2.5 py-1 rounded-sm align-middle">
+                STREETWEAR
+              </span>
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-xl text-neutral-800 max-w-xl font-medium leading-relaxed">
+            Актуальний вуличний одяг без зайвих слів. Худі, широкі джинси, зіпки та куртки на кожен день — чесні ціни, перевірені заміри та швидка відправка по Україні.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+            <a href="#catalog"
+               class="inline-flex justify-center items-center gap-2 bg-brand-black text-white px-7 py-4 rounded-md font-bold uppercase tracking-wider text-sm hover:bg-neutral-800 shadow-[4px_4px_0px_rgba(13,13,13,0.28)] transition">
+              <span>Дивитись каталог</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+
+            <a id="heroAdminBtn" href="https://t.me/flexdrop_admin" target="_blank" rel="noopener noreferrer"
+               class="inline-flex justify-center items-center gap-2 bg-white text-brand-black border-2 border-brand-black px-6 py-3.5 rounded-md font-bold uppercase tracking-wider text-sm hover:bg-brand-black hover:text-white transition">
+              <span>Замовити в Telegram</span>
+              <span id="heroAdminTag" class="font-mono text-xs opacity-75">(@flexdrop_admin)</span>
+            </a>
+          </div>
+
+          <!-- Міні-статистика магазину -->
+          <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg">
+            <div class="bg-white border border-brand-black p-3 rounded-md">
+              <div class="font-display text-2xl font-bold">1–2 ДНІ</div>
+              <div class="font-mono text-[10px] uppercase text-brand-muted">Відправка по UA</div>
+            </div>
+            <div class="bg-white border border-brand-black p-3 rounded-md">
+              <div class="font-display text-2xl font-bold">S — XL</div>
+              <div class="font-mono text-[10px] uppercase text-brand-muted">Точні заміри</div>
+            </div>
+            <div class="bg-white border border-brand-black p-3 rounded-md">
+              <div class="font-display text-2xl font-bold">ОБМІН</div>
+              <div class="font-mono text-[10px] uppercase text-brand-muted">Якщо не підійде</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Права колонка: Індустріальна бірка (Hangtag Card) у стилі логотипу -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <div class="w-full max-w-sm bg-white border-2 border-brand-black rounded-lg p-6 shadow-[8px_8px_0px_#0D0D0D] relative">
+            <!-- Отвір для бірки -->
+            <div class="w-5 h-5 rounded-full bg-brand-paper border-2 border-brand-black mx-auto mb-4"></div>
+
+            <div class="flex justify-between items-start border-b-2 border-brand-black pb-4">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-widest text-brand-muted">MEDREGNET // EXCLUSIVO</p>
+                <h2 id="tagBrandTitle" class="font-display text-4xl font-bold uppercase tracking-tight leading-none mt-1">FLEX DROP</h2>
+              </div>
+              <span class="bg-brand-black text-white font-mono text-xs font-bold px-2 py-1 rounded-sm">
+                UA 245
+              </span>
+            </div>
+
+            <div class="py-4 space-y-2.5 font-mono text-xs border-b border-dashed border-brand-black/40">
+              <div class="flex justify-between">
+                <span class="text-brand-muted">АСОРТИМЕНТ:</span>
+                <span class="font-bold">ХУДІ / ДЖИНСИ / КУРТКИ</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-brand-muted">ДОСТАВКА:</span>
+                <span id="tagShippingText" class="font-bold">НОВА ПОШТА / УКРПОШТА</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-brand-muted">АДМІН / ЗАМОВЛЕННЯ:</span>
+                <span id="tagAdminNick" class="font-bold">@flexdrop_admin</span>
+              </div>
+            </div>
+
+            <!-- Символи догляду + штрих-код як на фірмовому лого -->
+            <div class="pt-4 flex items-end justify-between gap-4">
+              <div>
+                <p class="font-mono text-[9px] uppercase tracking-wider text-brand-muted mb-1.5">CARE &amp; GARMENT SPEC</p>
+                <div class="flex items-center gap-2 text-brand-black">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 6l2 13h14l2-13M4 9c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0" />
+                  </svg>
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12 4 21 20 3 20" />
+                  </svg>
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="4" width="16" height="16" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                  </svg>
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="8" />
+                    <line x1="5" y1="5" x2="19" y2="19" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Штрих-код -->
+              <div class="text-right">
+                <div class="flex items-stretch h-9 gap-[2px] justify-end">
+                  <span class="w-[3px] bg-brand-black"></span>
+                  <span class="w-[1px] bg-brand-black"></span>
+                  <span class="w-[4px] bg-brand-black"></span>
+                  <span class="w-[2px] bg-brand-black"></span>
+                  <span class="w-[1px] bg-brand-black"></span>
+                  <span class="w-[3px] bg-brand-black"></span>
+                  <span class="w-[2px] bg-brand-black"></span>
+                  <span class="w-[4px] bg-brand-black"></span>
+                  <span class="w-[1px] bg-brand-black"></span>
+                  <span class="w-[3px] bg-brand-black"></span>
+                  <span class="w-[2px] bg-brand-black"></span>
+                  <span class="w-[1px] bg-brand-black"></span>
+                  <span class="w-[4px] bg-brand-black"></span>
+                </div>
+                <span class="font-mono text-[9px] tracking-[0.2em] block mt-0.5">8 51428 10926 7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. БІЖУЧИЙ РЯДОК (MARQUEE) У СТИЛІ СТРІТ-БРЕНДУ -->
+  <div class="bg-brand-black text-white py-3 border-b-2 border-brand-black overflow-hidden select-none">
+    <div class="flex whitespace-nowrap animate-marquee font-display text-lg sm:text-xl uppercase tracking-wider">
+      <div class="flex items-center gap-8 px-4">
+        <span>FLEX DROP</span>
+        <span class="text-neutral-500">✦</span>
+        <span>НОВИНКИ СЕЗОНУ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>ВІДПРАВКА ПО УКРАЇНІ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>БЕЗ ЗАЙВИХ СЛІВ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>UA 245</span>
+        <span class="text-neutral-500">✦</span>
+        <span>ХУДІ • ДЖИНСИ • КОФТИ • КУРТКИ</span>
+        <span class="text-neutral-500">✦</span>
+      </div>
+      <div class="flex items-center gap-8 px-4">
+        <span>FLEX DROP</span>
+        <span class="text-neutral-500">✦</span>
+        <span>НОВИНКИ СЕЗОНУ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>ВІДПРАВКА ПО УКРАЇНІ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>БЕЗ ЗАЙВИХ СЛІВ</span>
+        <span class="text-neutral-500">✦</span>
+        <span>UA 245</span>
+        <span class="text-neutral-500">✦</span>
+        <span>ХУДІ • ДЖИНСИ • КОФТИ • КУРТКИ</span>
+        <span class="text-neutral-500">✦</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ІНТЕРАКТИВНИЙ КАТАЛОГ ТОВАРІВ -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <!-- Заголовок каталогу + кнопка замірів -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-brand-black">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest text-brand-muted block mb-1">CATALOG // DROP 01</span>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Каталог одягу</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openSizeGuideModal()"
+                class="inline-flex items-center gap-2 bg-white border-2 border-brand-black px-3.5 py-2 rounded-md text-xs font-mono font-bold uppercase hover:bg-brand-black hover:text-white transition cursor-pointer">
+          <span>Таблиця замірів</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Панель фільтрів, пошуку та сортування -->
+    <div class="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- Таби категорій -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="all" class="cat-btn active bg-brand-black text-white px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap border-2 border-brand-black cursor-pointer">
+          Усе
+        </button>
+        <button data-cat="hoodies" class="cat-btn bg-white text-brand-black px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap border-2 border-brand-black hover:bg-brand-ash cursor-pointer">
+          Худі
+        </button>
+        <button data-cat="jeans" class="cat-btn bg-white text-brand-black px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap border-2 border-brand-black hover:bg-brand-ash cursor-pointer">
+          Джинси
+        </button>
+        <button data-cat="sweatshirts" class="cat-btn bg-white text-brand-black px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap border-2 border-brand-black hover:bg-brand-ash cursor-pointer">
+          Кофти
+        </button>
+        <button data-cat="jackets" class="cat-btn bg-white text-brand-black px-4 py-2 rounded-md text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap border-2 border-brand-black hover:bg-brand-ash cursor-pointer">
+          Куртки
+        </button>
+      </div>
+
+      <!-- Пошук та сортування -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Пошук моделі..."
+                 class="w-full sm:w-56 bg-white border-2 border-brand-black rounded-md pl-9 pr-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-black/20" />
+          <svg class="w-4 h-4 text-brand-muted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+
+        <select id="sortSelect"
+                class="bg-white border-2 border-brand-black rounded-md px-3 py-2 text-sm font-semibold focus:outline-none cursor-pointer">
+          <option value="default">За популярністю</option>
+          <option value="price-asc">Ціна: від дешевших</option>
+          <option value="price-desc">Ціна: від дорожчих</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Сітка товарів (14 позицій) -->
+    <div id="productsGrid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Картки рендеряться динамічно через JS -->
+    </div>
+
+    <!-- Порожній результат пошуку -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white border-2 border-brand-black rounded-lg mt-8">
+      <p class="font-display text-2xl uppercase">Нічого не знайдено</p>
+      <p class="text-sm text-brand-muted mt-1">Спробуй змінити категорію або очистити пошук.</p>
+      <button onclick="resetFilters()" class="mt-4 bg-brand-black text-white px-5 py-2 rounded-md text-xs font-bold uppercase cursor-pointer">
+        Показати весь одяг
+      </button>
+    </div>
+  </section>
+
+  <!-- 6. БЛОК «ЛУКБУК / КОМБО-ОБРАЗИ» (ГОТОВІ СЕТИ ЗІ ЗНИЖКОЮ) -->
+  <section id="combos" class="bg-brand-charcoal text-white border-y-2 border-brand-black py-14 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-neutral-700 mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-neutral-400 block mb-1">LOOKBOOK // SET DEALS</span>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Готові комбо-образи</h2>
+        </div>
+        <p class="text-sm text-neutral-300 max-w-md">
+          Береш комплект разом — отримуєш вигіднішу ціну та готовий аутфіт, де верх і низ ідеально поєднуються.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Комбо 1 -->
+        <div class="bg-brand-black border-2 border-neutral-700 rounded-lg p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="bg-white text-brand-black font-mono text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase">
+                SET 01 // ЕКОНОМІЯ 280 ₴
+              </span>
+              <span class="font-mono text-xs text-neutral-400">ALL BLACK STREET</span>
+            </div>
+            <h3 class="font-display text-3xl uppercase">Худі Heavy Black + Джинси Baggy Grey</h3>
+            <p class="text-sm text-neutral-300 mt-2 leading-relaxed">
+              Класичне поєднання щільного чорного оверсайз-худі та широких сірих джинсів vintage wash. Ідеально на кожен день.
+            </p>
+            <div class="mt-5 flex items-baseline gap-3">
+              <span class="font-display text-3xl font-bold text-white">2 900 ₴</span>
+              <span class="font-mono text-sm text-neutral-500 line-through">3 180 ₴</span>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-neutral-800 flex flex-col sm:flex-row gap-3">
+            <button onclick="orderComboInTelegram('Худі Heavy Distressed Black + Джинси Baggy Washed Grey', 2900)"
+                    class="flex-1 bg-white text-brand-black py-3 px-4 rounded-md font-bold uppercase text-xs tracking-wider hover:bg-neutral-200 transition cursor-pointer">
+              Замовити комбо в Telegram ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Комбо 2 -->
+        <div class="bg-brand-black border-2 border-neutral-700 rounded-lg p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="bg-white text-brand-black font-mono text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase">
+                SET 02 // ЕКОНОМІЯ 330 ₴
+              </span>
+              <span class="font-mono text-xs text-neutral-400">COLD WEATHER</span>
+            </div>
+            <h3 class="font-display text-3xl uppercase">Куртка Street Puffer + Джинси Cargo Black</h3>
+            <p class="text-sm text-neutral-300 mt-2 leading-relaxed">
+              Тепла матова куртка з високим коміром у парі з чорними вільними джинсами-карго. Максимальний захист від вітру й холоду.
+            </p>
+            <div class="mt-5 flex items-baseline gap-3">
+              <span class="font-display text-3xl font-bold text-white">3 850 ₴</span>
+              <span class="font-mono text-sm text-neutral-500 line-through">4 180 ₴</span>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-neutral-800 flex flex-col sm:flex-row gap-3">
+            <button onclick="orderComboInTelegram('Куртка Street Puffer Matte + Джинси Loose Cargo Black', 3850)"
+                    class="flex-1 bg-white text-brand-black py-3 px-4 rounded-md font-bold uppercase text-xs tracking-wider hover:bg-neutral-200 transition cursor-pointer">
+              Замовити комбо в Telegram ↗
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. БЛОК «ЯК ЗАМОВИТИ» (3 ПРОСТІ КРОКИ) -->
+  <section id="how-to-order" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div class="pb-6 border-b-2 border-brand-black mb-8">
+      <span class="font-mono text-xs uppercase tracking-widest text-brand-muted block mb-1">PROCESS // 3 EASY STEPS</span>
+      <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Як оформити замовлення</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white border-2 border-brand-black rounded-lg p-6 shadow-[4px_4px_0px_#0D0D0D]">
+        <span class="inline-block bg-brand-black text-white font-mono text-xs font-bold px-2.5 py-1 rounded-sm mb-4">
+          КРОК 01
+        </span>
+        <h3 class="font-display text-2xl uppercase mb-2">Обери річ та розмір</h3>
+        <p class="text-sm text-neutral-700 leading-relaxed">
+          Переглянь каталог, звір параметри в таблиці замірів та вибери потрібний розмір (S, M, L або XL) прямо на картці товару.
+        </p>
+      </div>
+
+      <div class="bg-white border-2 border-brand-black rounded-lg p-6 shadow-[4px_4px_0px_#0D0D0D]">
+        <span class="inline-block bg-brand-black text-white font-mono text-xs font-bold px-2.5 py-1 rounded-sm mb-4">
+          КРОК 02
+        </span>
+        <h3 class="font-display text-2xl uppercase mb-2">Натисни «Замовити в TG»</h3>
+        <p class="text-sm text-neutral-700 leading-relaxed">
+          Сайт сам підставить назву речі, розмір та ціну у повідомлення для менеджера. Тобі залишиться лише натиснути «Надіслати».
+        </p>
+      </div>
+
+      <div class="bg-white border-2 border-brand-black rounded-lg p-6 shadow-[4px_4px_0px_#0D0D0D]">
+        <span class="inline-block bg-brand-black text-white font-mono text-xs font-bold px-2.5 py-1 rounded-sm mb-4">
+          КРОК 03
+        </span>
+        <h3 class="font-display text-2xl uppercase mb-2">Отримай на пошті за 1–2 дні</h3>
+        <p class="text-sm text-neutral-700 leading-relaxed">
+          Відправляємо Новою Поштою або Укрпоштою. Отримуєш номер ТТН, оглядаєш посилку у відділенні та забираєш свою обнову.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. БЛОК «ВІДГУКИ ПОКУПЦІВ» -->
+  <section id="reviews" class="bg-white border-y-2 border-brand-black py-14 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-brand-black mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-brand-muted block mb-1">FEEDBACK // VERIFIED ORDERS</span>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Відгуки покупців</h2>
+        </div>
+
+        <a id="reviewsTopBtn" href="https://t.me/flexdrop_reviews" target="_blank" rel="noopener noreferrer"
+           class="self-start sm:self-auto inline-flex items-center gap-2 bg-brand-black text-white px-4 py-2.5 rounded-md font-mono text-xs font-bold uppercase hover:bg-neutral-800 transition">
+          <span>Більше відгуків у Telegram ↗</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-brand-paper border-2 border-brand-black rounded-lg p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="font-bold">@maksym_k</span>
+              <span class="bg-brand-black text-white px-2 py-0.5 rounded-xs">★★★★★</span>
+            </div>
+            <p class="text-sm text-neutral-800 leading-relaxed">
+              «Замовляв худі Heavy Black у розмірі L — тканина реально щільна, капюшон тримає форму. Приїхало Новою Поштою на наступний день. Дякую!»
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brand-black/15 font-mono text-[11px] text-brand-muted uppercase">
+            Покупка: Худі Heavy Distressed Black (L)
+          </div>
+        </div>
+
+        <div class="bg-brand-paper border-2 border-brand-black rounded-lg p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="font-bold">@danya_lviv</span>
+              <span class="bg-brand-black text-white px-2 py-0.5 rounded-xs">★★★★★</span>
+            </div>
+            <p class="text-sm text-neutral-800 leading-relaxed">
+              «Джинси Baggy Washed сіли ідеально під кроси, адмін допоміг підібрати розмір по зросту та вазі, усе зійшлося один в один.»
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brand-black/15 font-mono text-[11px] text-brand-muted uppercase">
+            Покупка: Джинси Baggy Washed Grey (M)
+          </div>
+        </div>
+
+        <div class="bg-brand-paper border-2 border-brand-black rounded-lg p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-3">
+              <span class="font-bold">@vlad_044</span>
+              <span class="bg-brand-black text-white px-2 py-0.5 rounded-xs">★★★★★</span>
+            </div>
+            <p class="text-sm text-neutral-800 leading-relaxed">
+              «Брав пуфер Street Puffer Matte — дуже теплий і не продувається, виглядає мінімалістично і дорого. Буду брати ще зіпку.»
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-brand-black/15 font-mono text-[11px] text-brand-muted uppercase">
+            Покупка: Куртка Street Puffer Matte (L)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. БЛОК «ЧАСТІ ЗАПИТАННЯ (FAQ)» -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div class="pb-6 border-b-2 border-brand-black mb-8">
+      <span class="font-mono text-xs uppercase tracking-widest text-brand-muted block mb-1">FAQ // QUESTIONS</span>
+      <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Часті запитання</h2>
+    </div>
+
+    <div class="space-y-3" id="faqContainer">
+      <div class="bg-white border-2 border-brand-black rounded-lg overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base cursor-pointer">
+          <span>Як не помилитися з розміром?</span>
+          <span class="font-mono text-lg faq-icon">+</span>
+        </button>
+        <div class="faq-answer hidden px-5 pb-4 text-sm text-neutral-700 border-t border-brand-black/10 pt-3 leading-relaxed">
+          У кожній картці товару вказані основні заміри в сантиметрах, а також є загальна таблиця розмірів (S–XL). Якщо сумніваєшся — напиши адміну свій зріст і вагу, і ми підкажемо точний розмір.
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-brand-black rounded-lg overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base cursor-pointer">
+          <span>Які є варіанти оплати та доставки?</span>
+          <span class="font-mono text-lg faq-icon">+</span>
+        </button>
+        <div class="faq-answer hidden px-5 pb-4 text-sm text-neutral-700 border-t border-brand-black/10 pt-3 leading-relaxed">
+          Відправляємо Новою Поштою та Укрпоштою по всій Україні (термін доставки 1–2 дні). Можлива повна оплата на картку або накладений платіж із мінімальною передоплатою.
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-brand-black rounded-lg overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base cursor-pointer">
+          <span>Чи можливий обмін, якщо розмір не підійшов?</span>
+          <span class="font-mono text-lg faq-icon">+</span>
+        </button>
+        <div class="faq-answer hidden px-5 pb-4 text-sm text-neutral-700 border-t border-brand-black/10 pt-3 leading-relaxed">
+          Так, звісно. Головне — зберегти товарний вигляд речі та бірки, і ми без проблем обміняємо її на потрібний розмір або іншу модель.
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-brand-black rounded-lg overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base cursor-pointer">
+          <span>Як швидко відповідає менеджер і відправляється замовлення?</span>
+          <span class="font-mono text-lg faq-icon">+</span>
+        </button>
+        <div class="faq-answer hidden px-5 pb-4 text-sm text-neutral-700 border-t border-brand-black/10 pt-3 leading-relaxed">
+          Відповідаємо у Telegram протягом 5–15 хвилин. Замовлення, оформлені до 16:00, зазвичай їдуть до тебе вже в той самий день.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. TELEGRAM-ЕКОСИСТЕМА (4 МАЙДАНЧИКИ) -->
+  <section id="community" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-brand-black mb-8">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest text-brand-muted block mb-1">ECOSYSTEM // TELEGRAM</span>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">Telegram-екосистема</h2>
+      </div>
+      <p class="text-sm text-brand-muted max-w-md">
+        Усі наші майданчики в одному місці — підписуйся, щоб бути в курсі свіжих надходжень.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- 1. Основний канал -->
+      <a id="channelCardLink" href="https://t.me/flexdrop_ua" target="_blank" rel="noopener noreferrer"
+         class="group bg-white border-2 border-brand-black rounded-lg p-5 shadow-[4px_4px_0px_#0D0D0D] hover:-translate-y-1 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-brand-black text-white rounded-sm">CHANNEL</span>
+            <span class="font-mono text-xs group-hover:translate-x-1 transition">→</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase">FLEX DROP — Канал</h3>
+          <p class="text-sm text-neutral-700 mt-2 leading-relaxed">
+            Усі новинки, живі фото речей, наявність розмірів та актуальні ціни в одній стрічці.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-brand-black/15 font-mono text-xs font-bold uppercase">
+          Перейти в канал ↗
+        </div>
+      </a>
+
+      <!-- 2. Чат спільноти -->
+      <a id="chatCardLink" href="https://t.me/flexdrop_chat" target="_blank" rel="noopener noreferrer"
+         class="group bg-white border-2 border-brand-black rounded-lg p-5 shadow-[4px_4px_0px_#0D0D0D] hover:-translate-y-1 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-brand-black rounded-sm">CHAT</span>
+            <span class="font-mono text-xs group-hover:translate-x-1 transition">→</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase">Чат FLEX DROP</h3>
+          <p class="text-sm text-neutral-700 mt-2 leading-relaxed">
+            Обговорення одягу, поради щодо посадки, питання по розмірах та фото образів.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-brand-black/15 font-mono text-xs font-bold uppercase">
+          Відкрити чат ↗
+        </div>
+      </a>
+
+      <!-- 3. Канал відгуків -->
+      <a id="reviewsCardLink" href="https://t.me/flexdrop_reviews" target="_blank" rel="noopener noreferrer"
+         class="group bg-white border-2 border-brand-black rounded-lg p-5 shadow-[4px_4px_0px_#0D0D0D] hover:-translate-y-1 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-brand-black rounded-sm">REVIEWS</span>
+            <span class="font-mono text-xs group-hover:translate-x-1 transition">→</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase">Відгуки клієнтів</h3>
+          <p class="text-sm text-neutral-700 mt-2 leading-relaxed">
+            Реальні фото посилок, скріни листувань та враження покупців після отримання.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-brand-black/15 font-mono text-xs font-bold uppercase">
+          Дивитись відгуки ↗
+        </div>
+      </a>
+
+      <!-- 4. Адмін / Менеджер -->
+      <a id="adminCardLink" href="https://t.me/flexdrop_admin" target="_blank" rel="noopener noreferrer"
+         class="group bg-brand-black text-white border-2 border-brand-black rounded-lg p-5 shadow-[4px_4px_0px_rgba(13,13,13,0.3)] hover:-translate-y-1 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-white text-brand-black rounded-sm">ADMIN</span>
+            <span class="font-mono text-xs group-hover:translate-x-1 transition">→</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase">Менеджер / Замовлення</h3>
+          <p class="text-sm text-neutral-300 mt-2 leading-relaxed">
+            Прямий зв'язок для оформлення замовлення, уточнення замірів та швидкої консультації.
+          </p>
+        </div>
+        <div id="adminCardNick" class="mt-5 pt-3 border-t border-neutral-800 font-mono text-xs font-bold uppercase">
+          Написати @flexdrop_admin ↗
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 11. ФУТЕР (ПІДВАЛ САЙТУ) -->
+  <footer class="bg-white border-t-2 border-brand-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-3 select-none">
+          <span id="footerBrandName" onclick="handleSecretAdminTap('футер')"
+                class="bg-brand-black text-white font-display text-2xl font-bold px-2.5 py-0.5 rounded-sm uppercase cursor-pointer">
+            FLEX DROP
+          </span>
+          <span onclick="handleSecretAdminTap('UA 245 footer')"
+                class="font-mono text-xs text-brand-muted cursor-pointer">UA 245 // STREETWEAR STORE</span>
+        </div>
+        <p class="text-xs text-brand-muted mt-2">
+          Худі • Джинси • Кофти • Куртки — доставка по Україні.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs font-mono font-bold uppercase">
+        <a href="#catalog" class="hover:underline">Каталог</a>
+        <a href="#combos" class="hover:underline">Комбо</a>
+        <a href="#reviews" class="hover:underline">Відгуки</a>
+        <a href="#faq" class="hover:underline">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО ВХОДУ ЗА PIN-КОДОМ (ПРИХОВАНА АДМІНКА)     -->
+  <!-- ========================================================= -->
+  <div id="pinLockModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-2 border-brand-black rounded-lg max-w-sm w-full overflow-hidden shadow-[8px_8px_0px_#0D0D0D]">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-brand-black text-white">
+        <span class="font-mono text-xs uppercase tracking-widest">PRIVATE ACCESS // PIN</span>
+        <button onclick="closePinModal()" class="text-white hover:text-neutral-300 cursor-pointer p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
+        <div>
+          <h3 class="font-display text-2xl uppercase">Вхід в адмін-панель</h3>
+          <p class="text-xs text-brand-muted mt-1">
+            Введи PIN-код адміністратора (стандартний код: <span class="font-mono font-bold text-brand-black">2450</span>).
+          </p>
+        </div>
+
+        <div>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="12" required
+                 placeholder="••••"
+                 class="w-full bg-brand-paper border-2 border-brand-black rounded-md px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.35em] focus:outline-none" />
+          <p id="pinErrorMsg" class="hidden text-xs font-mono text-red-600 mt-1.5 text-center">
+            Невірний PIN-код. Спробуй ще раз.
+          </p>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-brand-black text-white py-3 rounded-md font-bold uppercase text-xs tracking-wider hover:bg-neutral-800 transition cursor-pointer">
+          Увійти
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ВИЇЗНИЙ КОШИК (SLIDE-OVER CART DRAWER)                    -->
+  <!-- ========================================================= -->
+  <div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+
+  <aside id="cartDrawer"
+         class="fixed top-0 right-0 h-full w-full max-w-md bg-brand-paper border-l-2 border-brand-black z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 bg-white border-b-2 border-brand-black flex items-center justify-between">
+      <div>
+        <span class="font-mono text-[10px] uppercase tracking-widest text-brand-muted block">ORDER BAG</span>
+        <h3 class="font-display text-2xl font-bold uppercase">Твій кошик</h3>
+      </div>
+      <button onclick="toggleCart(false)" class="p-2 border border-brand-black rounded-md hover:bg-brand-black hover:text-white transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+    <div id="cartFooter" class="p-5 bg-white border-t-2 border-brand-black space-y-4 hidden">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-xs uppercase text-brand-muted">Разом до сплати:</span>
+        <span id="cartTotalPrice" class="font-display text-3xl font-bold">0 ₴</span>
+      </div>
+
+      <div class="space-y-2">
+        <a id="checkoutTelegramBtn" href="#" target="_blank" rel="noopener noreferrer"
+           class="w-full inline-flex justify-center items-center gap-2 bg-brand-black text-white py-3.5 px-4 rounded-md font-bold uppercase text-xs sm:text-sm tracking-wider hover:bg-neutral-800 transition">
+          <span>Оформити замовлення в Telegram</span>
+          <span>↗</span>
+        </a>
+
+        <button onclick="copyCartOrderText()"
+                class="w-full inline-flex justify-center items-center gap-2 bg-brand-paper text-brand-black border border-brand-black py-2.5 px-4 rounded-md font-mono text-xs font-bold uppercase hover:bg-brand-ash transition cursor-pointer">
+          <span>Скопіювати текст замовлення</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО ДЕТАЛЕЙ ТОВАРУ (QUICK VIEW)                -->
+  <!-- ========================================================= -->
+  <div id="productModal" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-2 border-brand-black rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#0D0D0D]">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-brand-black text-white">
+        <span id="modalProductCode" class="font-mono text-xs uppercase tracking-widest">ITEM // FD-01</span>
+        <button onclick="closeProductModal()" class="text-white hover:text-neutral-300 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="productModalBody" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНЕ ВІКНО ТАБЛИЦІ ЗАМІРІВ                            -->
+  <!-- ========================================================= -->
+  <div id="sizeGuideModal" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-2 border-brand-black rounded-lg max-w-lg w-full overflow-hidden shadow-[8px_8px_0px_#0D0D0D]">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-brand-black text-white">
+        <span class="font-mono text-xs uppercase tracking-widest">SIZE GUIDE // ЗАМІРИ</span>
+        <button onclick="closeSizeGuideModal()" class="text-white hover:text-neutral-300 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <p class="text-sm text-neutral-700">
+          Орієнтовна сітка розмірів для речей вільного крою (oversize / relaxed fit). Перед відправкою адмін за запитом скине точні заміри конкретної моделі в сантиметрах.
+        </p>
+
+        <div class="overflow-x-auto border border-brand-black rounded-md">
+          <table class="w-full text-left font-mono text-xs">
+            <thead class="bg-brand-black text-white uppercase">
+              <tr>
+                <th class="p-2.5">Розмір</th>
+                <th class="p-2.5">Зріст (см)</th>
+                <th class="p-2.5">Вага (кг)</th>
+                <th class="p-2.5">Посадка</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-brand-black/20">
+              <tr>
+                <td class="p-2.5 font-bold">S</td>
+                <td class="p-2.5">165–173</td>
+                <td class="p-2.5">55–65</td>
+                <td class="p-2.5">Вільна</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">M</td>
+                <td class="p-2.5">172–180</td>
+                <td class="p-2.5">65–75</td>
+                <td class="p-2.5">Вільна</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">L</td>
+                <td class="p-2.5">178–186</td>
+                <td class="p-2.5">75–86</td>
+                <td class="p-2.5">Вільна</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">XL</td>
+                <td class="p-2.5">184–193</td>
+                <td class="p-2.5">86–98</td>
+                <td class="p-2.5">Вільна</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="closeSizeGuideModal()"
+                class="w-full bg-brand-black text-white py-2.5 rounded-md font-bold uppercase text-xs tracking-wider cursor-pointer">
+          Зрозуміло
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- РОЗШИРЕНА ПАНЕЛЬ «НАЛАШТУВАННЯ АДМІНА» (3 ВКЛАДКИ)         -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white border-2 border-brand-black rounded-lg max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-[8px_8px_0px_#0D0D0D]">
+      
+      <!-- Шапка адмін-панелі -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-brand-black text-white shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-white text-brand-black font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs">ADMIN PANEL</span>
+          <span class="font-mono text-xs uppercase tracking-widest hidden sm:inline">Керування магазином FLEX DROP</span>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-white hover:text-neutral-300 cursor-pointer p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Навігація вкладок адмін-панелі -->
+      <div class="flex border-b-2 border-brand-black bg-brand-paper px-3 sm:px-5 pt-2 gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button id="adminTabBtn-products" onclick="switchAdminTab('products')"
+                class="admin-tab-btn px-4 py-2.5 text-xs font-mono font-bold uppercase rounded-t-md border-t-2 border-x-2 border-brand-black bg-white text-brand-black -mb-[2px] cursor-pointer whitespace-nowrap">
+          1. Товари (Фото / Ціна / Опис)
+        </button>
+        <button id="adminTabBtn-links" onclick="switchAdminTab('links')"
+                class="admin-tab-btn px-4 py-2.5 text-xs font-mono font-bold uppercase rounded-t-md border-t-2 border-x-2 border-transparent text-brand-muted hover:text-brand-black cursor-pointer whitespace-nowrap">
+          2. Посилання та Telegram
+        </button>
+        <button id="adminTabBtn-backup" onclick="switchAdminTab('backup')"
+                class="admin-tab-btn px-4 py-2.5 text-xs font-mono font-bold uppercase rounded-t-md border-t-2 border-x-2 border-transparent text-brand-muted hover:text-brand-black cursor-pointer whitespace-nowrap">
+          3. Експорт / Імпорт
+        </button>
+      </div>
+
+      <!-- Контент вкладок -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        
+        <!-- ВКЛАДКА 1: ТОВАРИ (СПИСОК + РЕДАКТОР ФОТО, ЦІНИ, ОПИСУ) -->
+        <div id="adminTabContent-products" class="space-y-6">
+          <!-- Верхня панель керування товарами -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-paper border border-brand-black p-3.5 rounded-md">
+            <div>
+              <h4 class="font-bold text-sm uppercase">Управління каталогом (<span id="adminProductCount">14</span> речей)</h4>
+              <p class="text-xs text-brand-muted">Натисни «Редагувати» на будь-якій речі, щоб змінити фото, ціну чи опис.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openProductEditor(null)"
+                      class="bg-brand-black text-white px-3.5 py-2 rounded-md font-mono text-xs font-bold uppercase hover:bg-neutral-800 transition cursor-pointer">
+                + Додати новий товар
+              </button>
+              <button onclick="resetProductsToDefault()"
+                      class="bg-white border border-brand-black px-3 py-2 rounded-md font-mono text-xs font-bold uppercase hover:bg-brand-ash transition cursor-pointer">
+                Скинути каталог
+              </button>
+            </div>
+          </div>
+
+          <!-- Форма редагування / додавання товару (прихована, поки не натиснули «Редагувати» або «+ Додати») -->
+          <form id="productEditorForm" onsubmit="saveProductForm(event)"
+                class="hidden bg-brand-paper border-2 border-brand-black rounded-lg p-4 sm:p-5 space-y-4 shadow-[4px_4px_0px_#0D0D0D]">
+            <div class="flex items-center justify-between border-b border-brand-black pb-2.5">
+              <h5 id="editorFormTitle" class="font-display text-2xl uppercase">Редагування товару</h5>
+              <button type="button" onclick="closeProductEditor()" class="font-mono text-xs underline uppercase cursor-pointer">
+                Закрити форму ✕
+              </button>
+            </div>
+
+            <input type="hidden" id="editProdId" />
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+              <!-- Ліва частина форми: Зміна фото (Файл або URL) + Прев'ю -->
+              <div class="md:col-span-5 space-y-3">
+                <label class="block font-mono text-xs font-bold uppercase">Фото товару (прев'ю):</label>
+                <div id="editPhotoPreviewBox"
+                     class="w-full h-52 bg-white border-2 border-brand-black rounded-md flex items-center justify-center overflow-hidden p-2">
+                  <!-- Прев'ю рендериться динамічно -->
+                </div>
+
+                <!-- Завантаження файлу з телефона/ПК -->
+                <div>
+                  <label class="block font-mono text-[11px] font-bold uppercase mb-1">1) Завантажити фото з пристрою:</label>
+                  <input id="editProdFile" type="file" accept="image/*" onchange="handlePhotoFileUpload(event)"
+                         class="w-full text-xs font-mono bg-white border border-brand-black rounded-md p-1.5 file:mr-2 file:py-1 file:px-2.5 file:rounded-xs file:border-0 file:text-xs file:font-bold file:bg-brand-black file:text-white cursor-pointer" />
+                </div>
+
+                <!-- Або вставка URL посилання -->
+                <div>
+                  <label class="block font-mono text-[11px] font-bold uppercase mb-1">2) Або встав посилання (URL) на фото:</label>
+                  <div class="flex gap-1.5">
+                    <input id="editProdImageUrl" type="text" placeholder="https://..."
+                           oninput="handlePhotoUrlInput(this.value)"
+                           class="flex-1 bg-white border border-brand-black rounded-md px-2.5 py-1.5 text-xs font-mono" />
+                    <button type="button" onclick="clearProductCustomPhoto()"
+                            title="Повернути стандартний макет"
+                            class="px-2.5 py-1.5 bg-white border border-brand-black rounded-md font-mono text-[10px] uppercase hover:bg-brand-ash cursor-pointer">
+                      Скинути фото
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Права частина форми: Назва, Ціна, Стара ціна, Категорія, Розміри, Опис -->
+              <div class="md:col-span-7 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Назва моделі *</label>
+                    <input id="editProdName" type="text" required placeholder="Наприклад: Худі Heavy Black"
+                           class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Категорія *</label>
+                    <select id="editProdCategory"
+                            class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm font-semibold">
+                      <option value="hoodies">Худі</option>
+                      <option value="jeans">Джинси</option>
+                      <option value="sweatshirts">Кофти</option>
+                      <option value="jackets">Куртки</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Ціна (грн) *</label>
+                    <input id="editProdPrice" type="number" min="1" required placeholder="1490"
+                           class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Стара ціна (необов'язково)</label>
+                    <input id="editProdOldPrice" type="number" min="0" placeholder="1790"
+                           class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm font-mono" />
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Бейдж</label>
+                    <select id="editProdBadge"
+                            class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm font-mono">
+                      <option value="">Без бейджа</option>
+                      <option value="NEW">NEW</option>
+                      <option value="HIT">HIT</option>
+                      <option value="SALE">SALE</option>
+                      <option value="TOP">TOP</option>
+                      <option value="ЛІМІТ">ЛІМІТ</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-mono text-xs font-bold uppercase mb-1">Доступні розміри:</label>
+                  <div class="flex flex-wrap gap-3 bg-white border border-brand-black rounded-md px-3 py-2">
+                    <label class="inline-flex items-center gap-1.5 font-mono text-xs font-bold cursor-pointer">
+                      <input type="checkbox" name="editProdSizes" value="S" class="accent-brand-black" /> S
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 font-mono text-xs font-bold cursor-pointer">
+                      <input type="checkbox" name="editProdSizes" value="M" class="accent-brand-black" checked /> M
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 font-mono text-xs font-bold cursor-pointer">
+                      <input type="checkbox" name="editProdSizes" value="L" class="accent-brand-black" checked /> L
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 font-mono text-xs font-bold cursor-pointer">
+                      <input type="checkbox" name="editProdSizes" value="XL" class="accent-brand-black" /> XL
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-mono text-xs font-bold uppercase mb-1">Короткий опис товару *</label>
+                  <textarea id="editProdDesc" rows="2" required placeholder="Опиши тканину, посадку та особливості моделі..."
+                            class="w-full bg-white border border-brand-black rounded-md px-3 py-2 text-sm"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Матеріал</label>
+                    <input id="editProdMaterial" type="text" placeholder="Трьохнитка петля, 420 г/м²"
+                           class="w-full bg-white border border-brand-black rounded-md px-3 py-1.5 text-xs font-mono" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-xs font-bold uppercase mb-1">Заміри (см)</label>
+                    <input id="editProdMeasurements" type="text" placeholder="M: довжина 70, ширина 61"
+                           class="w-full bg-white border border-brand-black rounded-md px-3 py-1.5 text-xs font-mono" />
+                  </div>
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                  <button type="submit"
+                          class="flex-1 bg-brand-black text-white py-2.5 px-4 rounded-md font-bold uppercase text-xs tracking-wider hover:bg-neutral-800 cursor-pointer">
+                    Зберегти товар
+                  </button>
+                  <button type="button" onclick="closeProductEditor()"
+                          class="px-4 py-2.5 bg-white border border-brand-black rounded-md font-mono text-xs uppercase hover:bg-brand-ash cursor-pointer">
+                    Скасувати
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Список усіх товарів для швидкого редагування -->
+          <div id="adminProductsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Рендериться через JS -->
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: ПОСИЛАННЯ ТА TELEGRAM -->
+        <div id="adminTabContent-links" class="hidden">
+          <form onsubmit="saveAdminSettings(event)" class="max-w-xl mx-auto space-y-4">
+            <p class="text-xs text-neutral-600 leading-relaxed bg-brand-paper border border-brand-black p-3 rounded-md">
+              Впиши сюди свій реальний юзернейм та посилання на Telegram-майданчики — усі кнопки замовлення та картки на сайті оновляться автоматично.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-mono text-xs font-bold uppercase mb-1">Назва бренду</label>
+                <input id="inputBrandName" type="text" placeholder="FLEX DROP"
+                       class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-sm font-display uppercase" />
+              </div>
+
+              <div>
+                <label class="block font-mono text-xs font-bold uppercase mb-1">Юзернейм адміна (@нік)</label>
+                <input id="inputAdminNick" type="text" placeholder="flexdrop_admin"
+                       class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-sm font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Посилання на основний канал</label>
+              <input id="inputChannelUrl" type="url" placeholder="https://t.me/..."
+                     class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-sm font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Посилання на чат</label>
+              <input id="inputChatUrl" type="url" placeholder="https://t.me/..."
+                     class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-sm font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Посилання на канал відгуків</label>
+              <input id="inputReviewsUrl" type="url" placeholder="https://t.me/..."
+                     class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-sm font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Текст оголошення у верхній смужці</label>
+              <input id="inputAnnouncement" type="text" placeholder="НОВІ НАДХОДЖЕННЯ • ВІДПРАВКА ПО УКРАЇНІ 1–2 ДНІ"
+                     class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-xs font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Доставка на бірці</label>
+              <input id="inputShippingText" type="text" placeholder="НОВА ПОШТА / УКРПОШТА"
+                     class="w-full border-2 border-brand-black rounded-md px-3 py-2 text-xs font-mono" />
+            </div>
+
+            <div class="bg-brand-paper border border-brand-black rounded-md p-3">
+              <label class="block font-mono text-xs font-bold uppercase mb-1">Новий PIN-код входу в адмінку</label>
+              <input id="inputAdminPin" type="text" inputmode="numeric" maxlength="12" placeholder="2450"
+                     class="w-full bg-white border border-brand-black rounded-md px-3 py-1.5 text-xs font-mono font-bold" />
+              <p class="text-[11px] text-brand-muted mt-1">Залиш 2450 або вкажи свій власний PIN-код.</p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+              <button type="submit"
+                      class="flex-1 bg-brand-black text-white py-3 rounded-md font-bold uppercase text-xs tracking-wider hover:bg-neutral-800 cursor-pointer">
+                Зберегти налаштування
+              </button>
+              <button type="button" onclick="resetAdminSettings()"
+                      class="px-4 py-3 border-2 border-brand-black rounded-md font-mono text-xs uppercase hover:bg-brand-ash cursor-pointer">
+                Скинути
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ВКЛАДКА 3: ЕКСПОРТ / ІМПОРТ РЕЗЕРВНОЇ КОПІЇ -->
+        <div id="adminTabContent-backup" class="hidden max-w-xl mx-auto space-y-5">
+          <div class="bg-brand-paper border-2 border-brand-black rounded-lg p-5 space-y-3">
+            <h4 class="font-display text-2xl uppercase">Збереження та резервна копія</h4>
+            <p class="text-sm text-neutral-700 leading-relaxed">
+              Усі твої зміни (нові фото, ціни, описи, посилання на канал і чат) автоматично зберігаються у пам'яті браузера (<code class="font-mono bg-white px-1 border border-brand-black/20">localStorage</code>).
+            </p>
+            <p class="text-xs text-brand-muted">
+              Щоб перенести налаштований каталог на інший пристрій або не втратити дані при очищенні браузера — ти можеш завантажити JSON-файл резервної копії.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button onclick="exportShopBackup()"
+                      class="flex-1 bg-brand-black text-white py-3 px-4 rounded-md font-mono text-xs font-bold uppercase hover:bg-neutral-800 cursor-pointer">
+                ↓ Експортувати дані (JSON)
+              </button>
+
+              <label class="flex-1 bg-white border-2 border-brand-black text-brand-black py-3 px-4 rounded-md font-mono text-xs font-bold uppercase text-center hover:bg-brand-ash cursor-pointer">
+                ↑ Імпортувати файл (JSON)
+                <input type="file" accept=".json" onchange="importShopBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Спливаюче сповіщення (Toast) замість alert() -->
+  <div id="toastBox"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-brand-black text-white border border-neutral-700 px-4 py-2.5 rounded-md shadow-lg font-mono text-xs uppercase tracking-wider opacity-0 pointer-events-none transition-opacity duration-200">
+    Оновлено
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ЛОГІКА МАГАЗИНУ ТА АДМІН-ПАНЕЛІ FLEX DROP      -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. СТАНДАРТНІ НАЛАШТУВАННЯ ПОСИЛАНЬ МАГАЗИНУ
+    const DEFAULT_CONFIG = {
+      brandName: 'FLEX DROP',
+      adminNick: 'flexdrop_admin',
+      adminPin: '2450',
+      channelUrl: 'https://t.me/flexdrop_ua',
+      chatUrl: 'https://t.me/flexdrop_chat',
+      reviewsUrl: 'https://t.me/flexdrop_reviews',
+      announcement: 'НОВІ НАДХОДЖЕННЯ • ВІДПРАВКА ПО УКРАЇНІ 1–2 ДНІ • TELEGRAM STORE',
+      shippingText: 'НОВА ПОШТА / УКРПОШТА'
+    };
+
+    // 2. СТАРТОВИЙ КАТАЛОГ НА 14 ПОЗИЦІЙ (ХУДІ, ДЖИНСИ, КОФТИ, КУРТКИ)
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'fd-01',
+        code: 'FD-01 // HOODIE',
+        name: 'Худі Heavy Distressed Black',
+        category: 'hoodies',
+        price: 1490,
+        oldPrice: 1790,
+        badge: 'HIT',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Щільна трьохнитка петля, 420 г/м²',
+        measurements: 'M: довжина 70 см, ширина 61 см • L: довжина 72 см, ширина 63 см',
+        description: 'Базове оверсайз-худі глибокого чорного кольору з подвійним капюшоном та фірмовим гранж-принтом.',
+        svgType: 'hoodie-black',
+        customImage: ''
+      },
+      {
+        id: 'fd-02',
+        code: 'FD-02 // JEANS',
+        name: 'Джинси Baggy Washed Grey',
+        category: 'jeans',
+        price: 1690,
+        oldPrice: null,
+        badge: 'NEW',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: '100% щільний денім, варка vintage wash',
+        measurements: 'M: пояс 41 см, довжина 106 см • L: пояс 43 см, довжина 108 см',
+        description: 'Широкі джинси вільного крою з ефектом легкої потертості. Ідеально лягають на масивні кросівки.',
+        svgType: 'jeans-washed',
+        customImage: ''
+      },
+      {
+        id: 'fd-03',
+        code: 'FD-03 // JACKET',
+        name: 'Куртка Street Puffer Matte',
+        category: 'jackets',
+        price: 2390,
+        oldPrice: 2750,
+        badge: 'TOP',
+        sizes: ['M', 'L', 'XL'],
+        material: 'Матова плащівка з водовідштовхуванням, утеплювач 250',
+        measurements: 'M: довжина 69 см, груди 62 см • L: довжина 71 см, груди 64 см',
+        description: 'Об’ємна тепла куртка з високим коміром-стійкою та фіксаторами знизу для захисту від вітру.',
+        svgType: 'jacket-puffer',
+        customImage: ''
+      },
+      {
+        id: 'fd-04',
+        code: 'FD-04 // ZIP-UP',
+        name: 'Зіп-худі Raw Edge Ash',
+        category: 'sweatshirts',
+        price: 1550,
+        oldPrice: null,
+        badge: 'NEW',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Бавовна 90% / поліестер 10%, металева блискавка',
+        measurements: 'M: довжина 69 см, ширина 60 см • L: довжина 71 см, ширина 62 см',
+        description: 'Зручна кофта на блискавці у відтінку графіт з відкритими декоративними швами.',
+        svgType: 'zip-ash',
+        customImage: ''
+      },
+      {
+        id: 'fd-05',
+        code: 'FD-05 // JEANS',
+        name: 'Джинси Loose Cargo Black',
+        category: 'jeans',
+        price: 1790,
+        oldPrice: 1990,
+        badge: 'SALE',
+        sizes: ['S', 'M', 'L'],
+        material: 'Щільний чорний котон, накладні кишені',
+        measurements: 'M: пояс 40 см, довжина 105 см • L: пояс 42 см, довжина 107 см',
+        description: 'Чорні вільні джинси-карго з об’ємними бічними кишенями та текстильною біркою UA 245.',
+        svgType: 'jeans-cargo',
+        customImage: ''
+      },
+      {
+        id: 'fd-06',
+        code: 'FD-06 // SWEAT',
+        name: 'Світшот Monochrome Print',
+        category: 'sweatshirts',
+        price: 1290,
+        oldPrice: null,
+        badge: '',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Трьохнитка без начісу, 380 г/м²',
+        measurements: 'M: довжина 70 см, ширина 60 см • L: довжина 72 см, ширина 62 см',
+        description: 'Молочно-білий світшот вільного крою з контрастним чорним типографічним принтом на грудях.',
+        svgType: 'sweat-white',
+        customImage: ''
+      },
+      {
+        id: 'fd-07',
+        code: 'FD-07 // HOODIE',
+        name: 'Худі Boxy Fit Acid Wash',
+        category: 'hoodies',
+        price: 1620,
+        oldPrice: null,
+        badge: 'ЛІМІТ',
+        sizes: ['M', 'L', 'XL'],
+        material: 'Варена бавовна 440 г/м², вкорочений boxy-крій',
+        measurements: 'M: довжина 67 см, ширина 64 см • L: довжина 69 см, ширина 66 см',
+        description: 'Вкорочене широке худі з унікальним візерунком варки — кожна одиниця має індивідуальну текстуру.',
+        svgType: 'hoodie-acid',
+        customImage: ''
+      },
+      {
+        id: 'fd-08',
+        code: 'FD-08 // JACKET',
+        name: 'Вітровка Utility Tech Black',
+        category: 'jackets',
+        price: 1950,
+        oldPrice: null,
+        badge: '',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Щільний нейлон rip-stop, підкладка сітка',
+        measurements: 'M: довжина 71 см, груди 61 см • L: довжина 73 см, груди 63 см',
+        description: 'Легка захисна куртка від вітру та дощу у технічному вуличному стилі з кишенями на блискавці.',
+        svgType: 'jacket-wind',
+        customImage: ''
+      },
+      {
+        id: 'fd-09',
+        code: 'FD-09 // HOODIE',
+        name: 'Худі Concrete White Drop',
+        category: 'hoodies',
+        price: 1450,
+        oldPrice: null,
+        badge: 'NEW',
+        sizes: ['S', 'M', 'L'],
+        material: 'Щільна бавовна 400 г/м², молочний відтінок',
+        measurements: 'M: довжина 70 см, ширина 61 см • L: довжина 72 см, ширина 63 см',
+        description: 'Світле оверсайз-худі з контрастним чорним друком FLEX DROP у стилі бетонних трафаретів.',
+        svgType: 'hoodie-white',
+        customImage: ''
+      },
+      {
+        id: 'fd-10',
+        code: 'FD-10 // JEANS',
+        name: 'Джинси Skater Wide Blue',
+        category: 'jeans',
+        price: 1650,
+        oldPrice: 1890,
+        badge: 'HIT',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Щільний індиго-денім 13 oz',
+        measurements: 'M: пояс 41 см, довжина 106 см • L: пояс 43 см, довжина 108 см',
+        description: 'Широкі скейтерські джинси класичного синього відтінку з контрастною строчкою.',
+        svgType: 'jeans-blue',
+        customImage: ''
+      },
+      {
+        id: 'fd-11',
+        code: 'FD-11 // SWEAT',
+        name: 'Лонгслів Layered Grunge',
+        category: 'sweatshirts',
+        price: 1090,
+        oldPrice: null,
+        badge: '',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: '100% бавовна пеньє, 240 г/м²',
+        measurements: 'M: довжина 71 см, ширина 58 см • L: довжина 73 см, ширина 60 см',
+        description: 'Двошаровий ефект рукавів у чорно-білій гамі для багатошарових вуличних образів.',
+        svgType: 'longsleeve-layered',
+        customImage: ''
+      },
+      {
+        id: 'fd-12',
+        code: 'FD-12 // JACKET',
+        name: 'Куртка-бомбер Oversize Noir',
+        category: 'jackets',
+        price: 2190,
+        oldPrice: 2490,
+        badge: 'SALE',
+        sizes: ['M', 'L', 'XL'],
+        material: 'Щільний авіаційний нейлон, металева фурнітура',
+        measurements: 'M: довжина 68 см, груди 63 см • L: довжина 70 см, груди 65 см',
+        description: 'Об’ємний чорний бомбер зі збіркою на рукавах та кишенею на блискавці.',
+        svgType: 'jacket-bomber',
+        customImage: ''
+      },
+      {
+        id: 'fd-13',
+        code: 'FD-13 // HOODIE',
+        name: 'Худі Zip-Mask Balaclava',
+        category: 'hoodies',
+        price: 1750,
+        oldPrice: null,
+        badge: 'TOP',
+        sizes: ['M', 'L', 'XL'],
+        material: 'Трьохнитка з начісом 430 г/м²',
+        measurements: 'M: довжина 71 см, ширина 62 см • L: довжина 73 см, ширина 64 см',
+        description: 'Чорне худі з високим коміром-балаклавою, що повністю закриває шию від холодного вітру.',
+        svgType: 'hoodie-black',
+        customImage: ''
+      },
+      {
+        id: 'fd-14',
+        code: 'FD-14 // JEANS',
+        name: 'Штани Parachute Nylon Black',
+        category: 'jeans',
+        price: 1490,
+        oldPrice: null,
+        badge: '',
+        sizes: ['S', 'M', 'L', 'XL'],
+        material: 'Легкий матовий нейлон з фіксаторами знизу',
+        measurements: 'M: пояс 38–44 см (резинка), довжина 105 см',
+        description: 'Широкі штани-парашути з можливістю затягнути низ під будь-яке взуття.',
+        svgType: 'jeans-cargo',
+        customImage: ''
+      }
+    ];
+
+    const CATEGORY_LABELS = {
+      hoodies: 'Худі',
+      jeans: 'Джинси',
+      sweatshirts: 'Кофти',
+      jackets: 'Куртки'
+    };
+
+    // Завантаження налаштувань і товарів із localStorage
+    let shopConfig = { ...DEFAULT_CONFIG };
+    let products = [];
+    let cart = [];
+
+    try {
+      const savedConfig = localStorage.getItem('flexdrop_config_v2');
+      if (savedConfig) shopConfig = { ...DEFAULT_CONFIG, ...JSON.parse(savedConfig) };
+    } catch (e) {}
+
+    try {
+      const savedProducts = localStorage.getItem('flexdrop_products_v2');
+      if (savedProducts) {
+        const parsed = JSON.parse(savedProducts);
+        products = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_PRODUCTS];
+      } else {
+        products = [...DEFAULT_PRODUCTS];
+      }
+    } catch (e) {
+      products = [...DEFAULT_PRODUCTS];
+    }
+
+    try {
+      const savedCart = localStorage.getItem('flexdrop_cart_v2');
+      if (savedCart) cart = JSON.parse(savedCart);
+    } catch (e) {}
+
+    const selectedSizes = {};
+    function syncSelectedSizes() {
+      products.forEach(p => {
+        if (!selectedSizes[p.id] || !p.sizes.includes(selectedSizes[p.id])) {
+          selectedSizes[p.id] = p.sizes.includes('M') ? 'M' : (p.sizes[0] || 'M');
+        }
+      });
+    }
+    syncSelectedSizes();
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let sortMode = 'default';
+    let editorTempCustomImage = '';
+
+    // 3. ГЕНЕРАЦІЯ МЕДІА ТОВАРУ (КАСТОМНЕ ФОТО АБО ВЕКТОРНИЙ МАКЕТ)
+    function getGarmentIllustration(type) {
+      const baseClasses = "w-full h-full object-contain transition-transform duration-300 group-hover:scale-105";
+      switch (type) {
+        case 'hoodie-black':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M88 42 C88 26, 152 26, 152 42 L162 56 L202 82 L188 158 L166 152 L166 202 L74 202 L74 152 L52 158 L38 82 L78 56 Z" fill="#141414" stroke="#0D0D0D" stroke-width="3"/>
+              <path d="M92 42 Q120 68 148 42" fill="none" stroke="#333" stroke-width="3"/>
+              <line x1="112" y1="60" x2="112" y2="92" stroke="#E6E6E2" stroke-width="2"/>
+              <line x1="128" y1="60" x2="128" y2="92" stroke="#E6E6E2" stroke-width="2"/>
+              <path d="M90 145 L150 145 L156 188 L84 188 Z" fill="#1D1D1D" stroke="#2D2D2D" stroke-width="2"/>
+              <text x="120" y="114" text-anchor="middle" fill="#F4F4F2" font-family="Oswald, sans-serif" font-size="18" font-weight="bold" letter-spacing="1">FLEX</text>
+              <text x="120" y="130" text-anchor="middle" fill="#F4F4F2" font-family="Oswald, sans-serif" font-size="18" font-weight="bold" letter-spacing="1">DROP</text>
+            </svg>`;
+        case 'hoodie-white':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M88 42 C88 26, 152 26, 152 42 L162 56 L202 82 L188 158 L166 152 L166 202 L74 202 L74 152 L52 158 L38 82 L78 56 Z" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="3"/>
+              <path d="M92 42 Q120 68 148 42" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+              <path d="M90 145 L150 145 L156 188 L84 188 Z" fill="#F4F4F2" stroke="#0D0D0D" stroke-width="1.5"/>
+              <text x="120" y="114" text-anchor="middle" fill="#0D0D0D" font-family="Oswald, sans-serif" font-size="20" font-weight="bold">FLEX</text>
+              <text x="120" y="132" text-anchor="middle" fill="#0D0D0D" font-family="Oswald, sans-serif" font-size="20" font-weight="bold">DROP</text>
+            </svg>`;
+        case 'jeans-washed':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M80 34 L160 34 L174 208 L130 208 L120 106 L110 208 L66 208 Z" fill="#4A4A48" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="80" y1="48" x2="160" y2="48" stroke="#222" stroke-width="2"/>
+              <line x1="120" y1="34" x2="120" y2="85" stroke="#222" stroke-width="2"/>
+              <ellipse cx="94" cy="135" rx="12" ry="26" fill="#686864" opacity="0.45"/>
+              <ellipse cx="146" cy="135" rx="12" ry="26" fill="#686864" opacity="0.45"/>
+            </svg>`;
+        case 'jeans-blue':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M78 34 L162 34 L178 208 L131 208 L120 104 L109 208 L62 208 Z" fill="#2A3E59" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="78" y1="48" x2="162" y2="48" stroke="#162233" stroke-width="2"/>
+              <line x1="120" y1="34" x2="120" y2="85" stroke="#162233" stroke-width="2"/>
+              <rect x="136" y="40" width="14" height="8" fill="#F4F4F2"/>
+            </svg>`;
+        case 'jacket-puffer':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M84 40 L156 40 L204 76 L192 162 L166 158 L166 198 L74 198 L74 158 L48 162 L36 76 Z" fill="#181818" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="120" y1="40" x2="120" y2="198" stroke="#000" stroke-width="3"/>
+              <line x1="74" y1="82" x2="166" y2="82" stroke="#2C2C2C" stroke-width="2.5"/>
+              <line x1="74" y1="122" x2="166" y2="122" stroke="#2C2C2C" stroke-width="2.5"/>
+              <line x1="74" y1="162" x2="166" y2="162" stroke="#2C2C2C" stroke-width="2.5"/>
+              <rect x="134" y="60" width="22" height="10" fill="#F4F4F2"/>
+              <text x="145" y="67" text-anchor="middle" fill="#0D0D0D" font-family="monospace" font-size="6" font-weight="bold">UA245</text>
+            </svg>`;
+        case 'jacket-bomber':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M84 44 L156 44 L202 78 L188 158 L166 154 L166 196 L74 196 L74 154 L52 158 L38 78 Z" fill="#111111" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="120" y1="44" x2="120" y2="196" stroke="#444" stroke-width="2.5"/>
+              <rect x="46" y="96" width="12" height="24" fill="#222" stroke="#444" stroke-width="1"/>
+              <rect x="74" y="186" width="92" height="10" fill="#222"/>
+            </svg>`;
+        case 'zip-ash':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M88 42 C88 28, 152 28, 152 42 L162 56 L200 84 L186 158 L164 152 L164 200 L76 200 L76 152 L54 158 L40 84 L78 56 Z" fill="#2E2E2D" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="120" y1="52" x2="120" y2="200" stroke="#D4D4D0" stroke-width="2.5" stroke-dasharray="3 2"/>
+              <rect x="116" y="72" width="8" height="12" rx="1" fill="#F4F4F2"/>
+              <text x="98" y="102" text-anchor="middle" fill="#F4F4F2" font-family="monospace" font-size="8" font-weight="bold">FD//04</text>
+            </svg>`;
+        case 'longsleeve-layered':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M86 48 Q120 62 154 48 L206 86 L192 168 L174 164 L164 140 L164 198 L76 198 L76 140 L66 164 L48 168 L34 86 Z" fill="#141414" stroke="#0D0D0D" stroke-width="3"/>
+              <path d="M188 150 L206 86 L214 92 L198 172 L182 168 Z" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2"/>
+              <path d="M52 150 L34 86 L26 92 L42 172 L58 168 Z" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2"/>
+              <text x="120" y="114" text-anchor="middle" fill="#F4F4F2" font-family="Oswald, sans-serif" font-size="18" font-weight="bold">FLEX DROP</text>
+            </svg>`;
+        case 'jeans-cargo':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M80 34 L160 34 L174 208 L130 208 L120 106 L110 208 L66 208 Z" fill="#171717" stroke="#0D0D0D" stroke-width="3"/>
+              <rect x="64" y="108" width="16" height="34" fill="#222" stroke="#3A3A3A" stroke-width="1.5"/>
+              <rect x="160" y="108" width="16" height="34" fill="#222" stroke="#3A3A3A" stroke-width="1.5"/>
+              <line x1="80" y1="48" x2="160" y2="48" stroke="#333" stroke-width="2"/>
+              <rect x="134" y="42" width="14" height="8" fill="#F4F4F2"/>
+            </svg>`;
+        case 'sweat-white':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M86 48 Q120 62 154 48 L198 80 L184 156 L164 150 L164 198 L76 198 L76 150 L56 156 L42 80 Z" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="3"/>
+              <path d="M88 48 Q120 66 152 48" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+              <text x="120" y="106" text-anchor="middle" fill="#0D0D0D" font-family="Oswald, sans-serif" font-size="22" font-weight="bold">FLEX</text>
+              <text x="120" y="126" text-anchor="middle" fill="#0D0D0D" font-family="Oswald, sans-serif" font-size="22" font-weight="bold">DROP</text>
+              <text x="120" y="140" text-anchor="middle" fill="#555" font-family="monospace" font-size="7">STREET DIVISION</text>
+            </svg>`;
+        case 'hoodie-acid':
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M86 42 C86 26, 154 26, 154 42 L166 56 L206 84 L190 154 L168 148 L168 192 L72 192 L72 148 L50 154 L34 84 L74 56 Z" fill="#3B3B39" stroke="#0D0D0D" stroke-width="3"/>
+              <circle cx="98" cy="95" r="14" fill="#595955" opacity="0.5"/>
+              <circle cx="142" cy="130" r="18" fill="#242423" opacity="0.5"/>
+              <text x="120" y="116" text-anchor="middle" fill="#F4F4F2" font-family="monospace" font-size="11" font-weight="bold">[FLEX DROP]</text>
+            </svg>`;
+        default:
+          return `
+            <svg viewBox="0 0 240 240" class="${baseClasses}">
+              <path d="M86 42 L154 42 L200 78 L186 158 L164 152 L164 200 L76 200 L76 152 L54 158 L40 78 Z" fill="#121212" stroke="#0D0D0D" stroke-width="3"/>
+              <line x1="120" y1="42" x2="120" y2="200" stroke="#333" stroke-width="2"/>
+              <line x1="84" y1="115" x2="108" y2="115" stroke="#F4F4F2" stroke-width="2"/>
+              <line x1="132" y1="115" x2="156" y2="115" stroke="#F4F4F2" stroke-width="2"/>
+              <text x="144" y="84" text-anchor="middle" fill="#F4F4F2" font-family="monospace" font-size="7">TECH // 08</text>
+            </svg>`;
+      }
+    }
+
+    function renderProductVisual(product, extraClasses = '') {
+      if (product.customImage && product.customImage.trim() !== '') {
+        return `
+          <img src="${product.customImage}"
+               alt="${product.name}"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+               class="w-full h-full object-cover rounded-xs transition-transform duration-300 group-hover:scale-105 ${extraClasses}" />
+          <div style="display:none" class="w-full h-full">
+            ${getGarmentIllustration(product.svgType || 'hoodie-black')}
+          </div>
+        `;
+      }
+      return getGarmentIllustration(product.svgType || 'hoodie-black');
+    }
+
+    // 4. ПОСИЛАННЯ ДЛЯ ШВИДКОГО ЗАМОВЛЕННЯ В TELEGRAM
+    function buildSingleOrderTelegramUrl(product, size) {
+      const cleanNick = shopConfig.adminNick.replace(/^@/, '');
+      const message =
+        `Привіт! Хочу замовити у ${shopConfig.brandName}:\n` +
+        `• Річ: ${product.name} (${product.code})\n` +
+        `• Розмір: ${size}\n` +
+        `• Ціна: ${product.price} ₴\n\n` +
+        `Підкажіть, будь ласка, чи є в наявності?`;
+      return `https://t.me/${cleanNick}?text=${encodeURIComponent(message)}`;
+    }
+
+    function orderComboInTelegram(comboName, price) {
+      const cleanNick = shopConfig.adminNick.replace(/^@/, '');
+      const message =
+        `Привіт! Хочу замовити комбо-образ у ${shopConfig.brandName}:\n` +
+        `• Сет: ${comboName}\n` +
+        `• Ціна по акції: ${price} ₴\n\n` +
+        `Підкажіть щодо розмірів у наявності!`;
+      window.open(`https://t.me/${cleanNick}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // 5. РЕНДЕР КАТАЛОГУ ТОВАРІВ
+    function renderCatalog() {
+      const grid = document.getElementById('productsGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      let filtered = products.filter(item => {
+        const catLabel = CATEGORY_LABELS[item.category] || '';
+        const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+        const matchesSearch =
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          catLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (item.code && item.code.toLowerCase().includes(searchQuery.toLowerCase()));
+        return matchesCategory && matchesSearch;
+      });
+
+      if (sortMode === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortMode === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(product => {
+        const currentSize = selectedSizes[product.id] || product.sizes[0] || 'M';
+        const tgUrl = buildSingleOrderTelegramUrl(product, currentSize);
+        const catLabel = CATEGORY_LABELS[product.category] || 'Одяг';
+
+        return `
+          <article class="group bg-white border-2 border-brand-black rounded-lg overflow-hidden shadow-[4px_4px_0px_#0D0D0D] flex flex-col justify-between transition hover:-translate-y-0.5">
+            <div>
+              <!-- Зображення / Фото товару -->
+              <div onclick="openProductModal('${product.id}')"
+                   class="relative h-64 bg-brand-paper border-b-2 border-brand-black ${product.customImage ? 'p-0' : 'p-4'} flex items-center justify-center cursor-pointer overflow-hidden">
+                ${product.badge ? `
+                  <span class="absolute top-3 left-3 bg-brand-black text-white font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-sm z-10 shadow-xs">
+                    ${product.badge}
+                  </span>
+                ` : ''}
+                <span class="absolute top-3 right-3 bg-white/90 border border-brand-black/30 px-1.5 py-0.5 rounded-xs font-mono text-[10px] text-brand-black uppercase z-10">
+                  ${catLabel}
+                </span>
+                ${renderProductVisual(product)}
+                <span class="absolute bottom-2.5 right-2.5 bg-white/95 border border-brand-black px-2 py-0.5 rounded-sm font-mono text-[10px] font-bold uppercase opacity-0 group-hover:opacity-100 transition z-10">
+                  Детальніше +
+                </span>
+              </div>
+
+              <!-- Опис картки -->
+              <div class="p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 onclick="openProductModal('${product.id}')"
+                      class="font-bold text-base leading-snug hover:underline cursor-pointer">
+                    ${product.name}
+                  </h3>
+                  <div class="text-right shrink-0">
+                    <span class="font-display text-xl font-bold block leading-none">${product.price} ₴</span>
+                    ${product.oldPrice ? `<span class="font-mono text-[11px] text-brand-muted line-through">${product.oldPrice} ₴</span>` : ''}
+                  </div>
+                </div>
+
+                <p class="text-xs text-neutral-600 mt-1.5 line-clamp-2 leading-relaxed">
+                  ${product.description}
+                </p>
+
+                <!-- Вибір розміру -->
+                <div class="mt-4">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[11px] uppercase text-brand-muted">Розмір:</span>
+                    <button onclick="openProductModal('${product.id}')" class="font-mono text-[10px] underline uppercase text-brand-black cursor-pointer">
+                      Заміри
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${product.sizes.map(sz => {
+                      const isSelected = sz === currentSize;
+                      return `
+                        <button onclick="selectCardSize('${product.id}', '${sz}')"
+                                class="flex-1 py-1.5 text-xs font-mono font-bold rounded-sm border transition cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-brand-black text-white border-brand-black'
+                                    : 'bg-brand-paper text-brand-black border-brand-black/40 hover:border-brand-black'
+                                }">
+                          ${sz}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Кнопки дій -->
+            <div class="p-4 pt-0 space-y-2">
+              <a href="${tgUrl}" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex justify-center items-center gap-1.5 bg-brand-black text-white py-2.5 px-3 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition">
+                <span>Замовити в Telegram</span>
+                <span>↗</span>
+              </a>
+
+              <button onclick="addToCart('${product.id}')"
+                      class="w-full inline-flex justify-center items-center gap-1.5 bg-white text-brand-black border border-brand-black py-2 px-3 rounded-md font-mono text-xs font-bold uppercase hover:bg-brand-paper transition cursor-pointer">
+                <span>+ Додати у кошик</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectCardSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderCatalog();
+    }
+
+    // 6. МОДАЛЬНЕ ВІКНО ДЕТАЛЕЙ ТОВАРУ
+    function openProductModal(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const currentSize = selectedSizes[product.id] || product.sizes[0] || 'M';
+      const modal = document.getElementById('productModal');
+      document.getElementById('modalProductCode').textContent = product.code || 'FLEX DROP ITEM';
+      const catLabel = CATEGORY_LABELS[product.category] || 'Одяг';
+      const tgUrl = buildSingleOrderTelegramUrl(product, currentSize);
+
+      document.getElementById('productModalBody').innerHTML = `
+        <div class="bg-brand-paper border-2 border-brand-black rounded-md ${product.customImage ? 'p-0' : 'p-6'} flex items-center justify-center h-72 overflow-hidden">
+          ${renderProductVisual(product)}
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <span class="font-mono text-xs uppercase text-brand-muted">${catLabel}</span>
+            <h3 class="font-display text-3xl font-bold uppercase leading-tight mt-0.5">${product.name}</h3>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <p class="font-display text-2xl font-bold">${product.price} ₴</p>
+              ${product.oldPrice ? `<span class="font-mono text-sm text-brand-muted line-through">${product.oldPrice} ₴</span>` : ''}
+            </div>
+          </div>
+
+          <p class="text-sm text-neutral-700 leading-relaxed">
+            ${product.description}
+          </p>
+
+          <div class="bg-brand-paper border border-brand-black/30 rounded-md p-3 space-y-1.5 font-mono text-xs">
+            ${product.material ? `<div><span class="font-bold">Матеріал:</span> ${product.material}</div>` : ''}
+            ${product.measurements ? `<div><span class="font-bold">Заміри:</span> ${product.measurements}</div>` : ''}
+          </div>
+
+          <div>
+            <span class="block font-mono text-xs uppercase font-bold mb-1.5">Обери розмір:</span>
+            <div class="flex items-center gap-2">
+              ${product.sizes.map(sz => `
+                <button onclick="selectModalSize('${product.id}', '${sz}')"
+                        class="px-3.5 py-2 text-xs font-mono font-bold rounded-sm border-2 cursor-pointer ${
+                          sz === currentSize
+                            ? 'bg-brand-black text-white border-brand-black'
+                            : 'bg-white text-brand-black border-brand-black/40 hover:border-brand-black'
+                        }">
+                  ${sz}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <a href="${tgUrl}" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex justify-center items-center gap-2 bg-brand-black text-white py-3 px-4 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-neutral-800">
+              <span>Замовити (${currentSize}) в Telegram ↗</span>
+            </a>
+            <button onclick="addToCart('${product.id}'); closeProductModal();"
+                    class="w-full bg-white text-brand-black border-2 border-brand-black py-2.5 px-4 rounded-md font-mono text-xs font-bold uppercase hover:bg-brand-paper cursor-pointer">
+              + Додати в кошик
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectModalSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderCatalog();
+      openProductModal(productId);
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 7. ЛОГІКА КОШИКА (CART)
+    function saveCart() {
+      try {
+        localStorage.setItem('flexdrop_cart_v2', JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const size = selectedSizes[product.id] || product.sizes[0] || 'M';
+      const existingIndex = cart.findIndex(item => item.id === productId && item.size === size);
+
+      if (existingIndex > -1) {
+        cart[existingIndex].qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          code: product.code || 'ITEM',
+          name: product.name,
+          price: product.price,
+          size: size,
+          qty: 1
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      showToast(`Додано: ${product.name} (${size})`);
+    }
+
+    function changeCartQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function buildCombinedOrderText() {
+      if (cart.length === 0) return '';
+      let total = 0;
+      const lines = cart.map((item, idx) => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        return `${idx + 1}. ${item.name} (${item.code}) — розмір ${item.size} × ${item.qty} шт. = ${itemTotal} ₴`;
+      });
+
+      return (
+        `Привіт! Хочу оформити замовлення у ${shopConfig.brandName}:\n\n` +
+        lines.join('\n') +
+        `\n\nРазом: ${total} ₴\n` +
+        `Підкажіть, будь ласка, щодо наявності та реквізитів для відправки.`
+      );
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cartCountBadge');
+      const container = document.getElementById('cartItemsContainer');
+      const footer = document.getElementById('cartFooter');
+      const totalEl = document.getElementById('cartTotalPrice');
+      const checkoutBtn = document.getElementById('checkoutTelegramBtn');
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = totalQty;
+
+      if (cart.length === 0) {
+        footer.classList.add('hidden');
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <p class="font-display text-2xl uppercase">Кошик порожній</p>
+            <p class="text-xs text-brand-muted max-w-xs mx-auto">
+              Додай речі з каталогу, щоб сформувати єдине замовлення для відправки менеджеру у Telegram.
+            </p>
+            <button onclick="toggleCart(false)"
+                    class="mt-2 bg-brand-black text-white px-5 py-2.5 rounded-md text-xs font-bold uppercase cursor-pointer">
+              Перейти до каталогу
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+
+      let totalSum = 0;
+      container.innerHTML = cart.map((item, idx) => {
+        const sub = item.price * item.qty;
+        totalSum += sub;
+        return `
+          <div class="bg-white border-2 border-brand-black rounded-md p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <span class="font-mono text-[10px] text-brand-muted uppercase block">${item.code}</span>
+              <h4 class="font-bold text-sm leading-snug">${item.name}</h4>
+              <div class="font-mono text-xs mt-1">
+                Розмір: <span class="font-bold bg-brand-paper px-1.5 py-0.5 border border-brand-black/30 rounded-xs">${item.size}</span>
+                • <span class="font-bold">${sub} ₴</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCartQty(${idx}, -1)"
+                      class="w-7 h-7 border border-brand-black rounded-sm font-mono font-bold hover:bg-brand-black hover:text-white cursor-pointer">
+                -
+              </button>
+              <span class="font-mono text-xs font-bold w-5 text-center">${item.qty}</span>
+              <button onclick="changeCartQty(${idx}, 1)"
+                      class="w-7 h-7 border border-brand-black rounded-sm font-mono font-bold hover:bg-brand-black hover:text-white cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.textContent = `${totalSum} ₴`;
+
+      const cleanNick = shopConfig.adminNick.replace(/^@/, '');
+      const orderText = buildCombinedOrderText();
+      checkoutBtn.href = `https://t.me/${cleanNick}?text=${encodeURIComponent(orderText)}`;
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('cartOverlay');
+      const drawer = document.getElementById('cartDrawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function copyCartOrderText() {
+      const text = buildCombinedOrderText();
+      if (!text) return;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Текст замовлення скопійовано!');
+      } catch (err) {
+        showToast('Не вдалося скопіювати');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // 8. FAQ АКОРДЕОН
+    function toggleFaq(buttonEl) {
+      const answer = buttonEl.nextElementSibling;
+      const icon = buttonEl.querySelector('.faq-icon');
+      const isHidden = answer.classList.contains('hidden');
+
+      if (isHidden) {
+        answer.classList.remove('hidden');
+        icon.textContent = '−';
+      } else {
+        answer.classList.add('hidden');
+        icon.textContent = '+';
+      }
+    }
+
+    // 9. МОДАЛЬНІ ВІКНА ЗАМІРІВ ТА АДМІН-ПАНЕЛІ
+    function openSizeGuideModal() {
+      const modal = document.getElementById('sizeGuideModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSizeGuideModal() {
+      const modal = document.getElementById('sizeGuideModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAdminTab(tabName) {
+      ['products', 'links', 'backup'].forEach(name => {
+        const btn = document.getElementById(`adminTabBtn-${name}`);
+        const content = document.getElementById(`adminTabContent-${name}`);
+        if (name === tabName) {
+          btn.classList.add('bg-white', 'text-brand-black', 'border-brand-black', '-mb-[2px]');
+          btn.classList.remove('border-transparent', 'text-brand-muted');
+          content.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-white', 'text-brand-black', 'border-brand-black', '-mb-[2px]');
+          btn.classList.add('border-transparent', 'text-brand-muted');
+          content.classList.add('hidden');
+        }
+      });
+
+      if (tabName === 'products') {
+        renderAdminProductsList();
+      }
+    }
+
+    function openSettingsModal(defaultTab = 'products') {
+      document.getElementById('inputBrandName').value = shopConfig.brandName;
+      document.getElementById('inputAdminNick').value = shopConfig.adminNick;
+      document.getElementById('inputChannelUrl').value = shopConfig.channelUrl;
+      document.getElementById('inputChatUrl').value = shopConfig.chatUrl;
+      document.getElementById('inputReviewsUrl').value = shopConfig.reviewsUrl;
+      document.getElementById('inputAnnouncement').value = shopConfig.announcement;
+      document.getElementById('inputShippingText').value = shopConfig.shippingText;
+      document.getElementById('inputAdminPin').value = shopConfig.adminPin || DEFAULT_CONFIG.adminPin;
+
+      switchAdminTab(defaultTab);
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Прихований вхід по 5 швидких натисканнях + захист PIN-кодом
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function handleSecretAdminTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openPinModal();
+        return;
+      }
+
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 1500);
+    }
+
+    function openPinModal() {
+      const modal = document.getElementById('pinLockModal');
+      const input = document.getElementById('adminPinInput');
+      const errMsg = document.getElementById('pinErrorMsg');
+      input.value = '';
+      errMsg.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pinLockModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPin(event) {
+      event.preventDefault();
+      const enteredPin = document.getElementById('adminPinInput').value.trim();
+      const expectedPin = String(shopConfig.adminPin || DEFAULT_CONFIG.adminPin);
+      const errMsg = document.getElementById('pinErrorMsg');
+
+      if (enteredPin === expectedPin) {
+        errMsg.classList.add('hidden');
+        closePinModal();
+        openSettingsModal('products');
+      } else {
+        errMsg.classList.remove('hidden');
+      }
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      closeProductEditor();
+    }
+
+    // 10. УПРАВЛІННЯ ТОВАРАМИ В АДМІН-ПАНЕЛІ (ФОТО, ЦІНА, ОПИС)
+    function saveProductsToStorage() {
+      try {
+        localStorage.setItem('flexdrop_products_v2', JSON.stringify(products));
+        return true;
+      } catch (e) {
+        showToast('Увага: завелике фото для пам’яті браузера');
+        return false;
+      }
+    }
+
+    function renderAdminProductsList() {
+      const listEl = document.getElementById('adminProductsList');
+      document.getElementById('adminProductCount').textContent = products.length;
+
+      listEl.innerHTML = products.map(prod => {
+        const catLabel = CATEGORY_LABELS[prod.category] || 'Одяг';
+        return `
+          <div class="bg-white border border-brand-black rounded-md p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 bg-brand-paper border border-brand-black/30 rounded-sm shrink-0 overflow-hidden flex items-center justify-center p-1">
+                ${renderProductVisual(prod)}
+              </div>
+              <div class="min-w-0">
+                <span class="font-mono text-[10px] text-brand-muted uppercase block">${catLabel} • ${prod.code || prod.id}</span>
+                <h5 class="font-bold text-xs sm:text-sm truncate">${prod.name}</h5>
+                <div class="font-mono text-xs font-bold mt-0.5">
+                  ${prod.price} ₴ ${prod.oldPrice ? `<span class="text-brand-muted line-through font-normal">${prod.oldPrice} ₴</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openProductEditor('${prod.id}')"
+                      class="bg-brand-black text-white px-2.5 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase hover:bg-neutral-800 cursor-pointer">
+                Редагувати
+              </button>
+              <button onclick="deleteProductItem('${prod.id}')"
+                      title="Видалити товар"
+                      class="bg-white border border-brand-black text-brand-black px-2 py-1.5 rounded-sm font-mono text-[11px] hover:bg-red-600 hover:text-white hover:border-red-600 transition cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProductEditor(productId) {
+      const form = document.getElementById('productEditorForm');
+      const titleEl = document.getElementById('editorFormTitle');
+      form.classList.remove('hidden');
+
+      document.getElementById('editProdFile').value = '';
+
+      if (productId) {
+        const prod = products.find(p => p.id === productId);
+        if (!prod) return;
+        titleEl.textContent = `Редагувати: ${prod.name}`;
+        document.getElementById('editProdId').value = prod.id;
+        document.getElementById('editProdName').value = prod.name;
+        document.getElementById('editProdCategory').value = prod.category;
+        document.getElementById('editProdPrice').value = prod.price;
+        document.getElementById('editProdOldPrice').value = prod.oldPrice || '';
+        document.getElementById('editProdBadge').value = prod.badge || '';
+        document.getElementById('editProdDesc').value = prod.description;
+        document.getElementById('editProdMaterial').value = prod.material || '';
+        document.getElementById('editProdMeasurements').value = prod.measurements || '';
+        document.getElementById('editProdImageUrl').value = prod.customImage && !prod.customImage.startsWith('data:') ? prod.customImage : '';
+
+        editorTempCustomImage = prod.customImage || '';
+
+        document.querySelectorAll('input[name="editProdSizes"]').forEach(cb => {
+          cb.checked = prod.sizes.includes(cb.value);
+        });
+
+        updateEditorPhotoPreview(prod.svgType);
+      } else {
+        titleEl.textContent = 'Додати новий товар у каталог';
+        document.getElementById('editProdId').value = '';
+        document.getElementById('editProdName').value = '';
+        document.getElementById('editProdCategory').value = 'hoodies';
+        document.getElementById('editProdPrice').value = '';
+        document.getElementById('editProdOldPrice').value = '';
+        document.getElementById('editProdBadge').value = 'NEW';
+        document.getElementById('editProdDesc').value = '';
+        document.getElementById('editProdMaterial').value = 'Щільна бавовна, 400 г/м²';
+        document.getElementById('editProdMeasurements').value = 'M: довжина 70 см, ширина 61 см';
+        document.getElementById('editProdImageUrl').value = '';
+
+        editorTempCustomImage = '';
+
+        document.querySelectorAll('input[name="editProdSizes"]').forEach(cb => {
+          cb.checked = ['S', 'M', 'L', 'XL'].includes(cb.value);
+        });
+
+        updateEditorPhotoPreview('hoodie-black');
+      }
+
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeProductEditor() {
+      document.getElementById('productEditorForm').classList.add('hidden');
+    }
+
+    function updateEditorPhotoPreview(fallbackSvg = 'hoodie-black') {
+      const box = document.getElementById('editPhotoPreviewBox');
+      if (editorTempCustomImage && editorTempCustomImage.trim() !== '') {
+        box.innerHTML = `<img src="${editorTempCustomImage}" alt="Прев'ю" class="w-full h-full object-contain" />`;
+      } else {
+        box.innerHTML = getGarmentIllustration(fallbackSvg);
+      }
+    }
+
+    // Автоматичне стиснення завантаженого фото через Canvas, щоб легко зберігалося в localStorage
+    function handlePhotoFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxSide = 650;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > maxSide) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else if (height > maxSide) {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          editorTempCustomImage = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('editProdImageUrl').value = '';
+          updateEditorPhotoPreview();
+          showToast('Фото завантажено у прев’ю!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotoUrlInput(url) {
+      editorTempCustomImage = url.trim();
+      updateEditorPhotoPreview();
+    }
+
+    function clearProductCustomPhoto() {
+      editorTempCustomImage = '';
+      document.getElementById('editProdImageUrl').value = '';
+      document.getElementById('editProdFile').value = '';
+      const id = document.getElementById('editProdId').value;
+      const existing = products.find(p => p.id === id);
+      updateEditorPhotoPreview(existing ? existing.svgType : 'hoodie-black');
+      showToast('Повернуто стандартний макет');
+    }
+
+    function saveProductForm(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('editProdId').value;
+      const name = document.getElementById('editProdName').value.trim();
+      const category = document.getElementById('editProdCategory').value;
+      const price = parseInt(document.getElementById('editProdPrice').value, 10) || 1000;
+      const oldPriceRaw = parseInt(document.getElementById('editProdOldPrice').value, 10);
+      const oldPrice = oldPriceRaw > price ? oldPriceRaw : null;
+      const badge = document.getElementById('editProdBadge').value;
+      const description = document.getElementById('editProdDesc').value.trim();
+      const material = document.getElementById('editProdMaterial').value.trim();
+      const measurements = document.getElementById('editProdMeasurements').value.trim();
+
+      const checkedSizes = Array.from(document.querySelectorAll('input[name="editProdSizes"]:checked')).map(el => el.value);
+      const sizes = checkedSizes.length > 0 ? checkedSizes : ['M', 'L'];
+
+      const defaultSvgByCategory = {
+        hoodies: 'hoodie-black',
+        jeans: 'jeans-washed',
+        sweatshirts: 'zip-ash',
+        jackets: 'jacket-puffer'
+      };
+
+      if (id) {
+        const index = products.findIndex(p => p.id === id);
+        if (index > -1) {
+          products[index] = {
+            ...products[index],
+            name,
+            category,
+            price,
+            oldPrice,
+            badge,
+            sizes,
+            description,
+            material,
+            measurements,
+            customImage: editorTempCustomImage
+          };
+        }
+      } else {
+        const newId = 'fd-' + Date.now().toString().slice(-4);
+        const newCode = `FD-${products.length + 1} // ${category.toUpperCase()}`;
+        products.unshift({
+          id: newId,
+          code: newCode,
+          name,
+          category,
+          price,
+          oldPrice,
+          badge,
+          sizes,
+          material,
+          measurements,
+          description,
+          svgType: defaultSvgByCategory[category] || 'hoodie-black',
+          customImage: editorTempCustomImage
+        });
+      }
+
+      syncSelectedSizes();
+      saveProductsToStorage();
+      renderCatalog();
+      renderAdminProductsList();
+      closeProductEditor();
+      showToast('Товар збережено у каталозі!');
+    }
+
+    function deleteProductItem(productId) {
+      if (products.length <= 1) {
+        showToast('У каталозі має залишатися хоча б 1 товар');
+        return;
+      }
+      products = products.filter(p => p.id !== productId);
+      saveProductsToStorage();
+      renderCatalog();
+      renderAdminProductsList();
+      showToast('Товар видалено з каталогу');
+    }
+
+    function resetProductsToDefault() {
+      products = [...DEFAULT_PRODUCTS];
+      syncSelectedSizes();
+      try {
+        localStorage.removeItem('flexdrop_products_v2');
+      } catch (e) {}
+      renderCatalog();
+      renderAdminProductsList();
+      closeProductEditor();
+      showToast('Каталог відновлено до стандартного');
+    }
+
+    // 11. ОНОВЛЕННЯ ПОСИЛАНЬ ТА ТЕКСТІВ САЙТУ
+    function applyConfigToDOM() {
+      const brand = shopConfig.brandName || DEFAULT_CONFIG.brandName;
+      const cleanNick = shopConfig.adminNick.replace(/^@/, '') || 'flexdrop_admin';
+      const atNick = `@${cleanNick}`;
+      const adminUrl = `https://t.me/${cleanNick}`;
+
+      document.getElementById('topAnnouncementBar').textContent = shopConfig.announcement || DEFAULT_CONFIG.announcement;
+      document.getElementById('headerBrandName').textContent = brand;
+      document.getElementById('tagBrandTitle').textContent = brand;
+      document.getElementById('footerBrandName').textContent = brand;
+      document.getElementById('tagShippingText').textContent = shopConfig.shippingText || DEFAULT_CONFIG.shippingText;
+
+      document.getElementById('headerAdminLink').href = adminUrl;
+      document.getElementById('headerAdminLink').querySelector('span').textContent = atNick;
+
+      document.getElementById('heroAdminBtn').href = adminUrl;
+      document.getElementById('heroAdminTag').textContent = `(${atNick})`;
+      document.getElementById('tagAdminNick').textContent = atNick;
+
+      document.getElementById('channelCardLink').href = shopConfig.channelUrl || DEFAULT_CONFIG.channelUrl;
+      document.getElementById('chatCardLink').href = shopConfig.chatUrl || DEFAULT_CONFIG.chatUrl;
+      document.getElementById('reviewsCardLink').href = shopConfig.reviewsUrl || DEFAULT_CONFIG.reviewsUrl;
+      document.getElementById('reviewsTopBtn').href = shopConfig.reviewsUrl || DEFAULT_CONFIG.reviewsUrl;
+
+      document.getElementById('adminCardLink').href = adminUrl;
+      document.getElementById('adminCardNick').textContent = `Написати ${atNick} ↗`;
+
+      renderCatalog();
+      updateCartUI();
+    }
+
+    function saveAdminSettings(event) {
+      event.preventDefault();
+      const brandName = document.getElementById('inputBrandName').value.trim();
+      const rawNick = document.getElementById('inputAdminNick').value.trim();
+      const channelUrl = document.getElementById('inputChannelUrl').value.trim();
+      const chatUrl = document.getElementById('inputChatUrl').value.trim();
+      const reviewsUrl = document.getElementById('inputReviewsUrl').value.trim();
+      const announcement = document.getElementById('inputAnnouncement').value.trim();
+      const shippingText = document.getElementById('inputShippingText').value.trim();
+      const newPin = document.getElementById('inputAdminPin').value.trim();
+
+      shopConfig = {
+        brandName: brandName || DEFAULT_CONFIG.brandName,
+        adminNick: rawNick ? rawNick.replace(/^@/, '') : DEFAULT_CONFIG.adminNick,
+        adminPin: newPin || shopConfig.adminPin || DEFAULT_CONFIG.adminPin,
+        channelUrl: channelUrl || DEFAULT_CONFIG.channelUrl,
+        chatUrl: chatUrl || DEFAULT_CONFIG.chatUrl,
+        reviewsUrl: reviewsUrl || DEFAULT_CONFIG.reviewsUrl,
+        announcement: announcement || DEFAULT_CONFIG.announcement,
+        shippingText: shippingText || DEFAULT_CONFIG.shippingText
+      };
+
+      try {
+        localStorage.setItem('flexdrop_config_v2', JSON.stringify(shopConfig));
+      } catch (e) {}
+
+      applyConfigToDOM();
+      closeSettingsModal();
+      showToast('Посилання та налаштування збережено!');
+    }
+
+    function resetAdminSettings() {
+      shopConfig = { ...DEFAULT_CONFIG };
+      try {
+        localStorage.removeItem('flexdrop_config_v2');
+      } catch (e) {}
+      applyConfigToDOM();
+      closeSettingsModal();
+      showToast('Посилання скинуто до стандартних');
+    }
+
+    // Експорт та імпорт JSON-копії
+    function exportShopBackup() {
+      const backupData = {
+        config: shopConfig,
+        products: products,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'flexdrop-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл резервної копії завантажено');
+    }
+
+    function importShopBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.config) {
+            shopConfig = { ...DEFAULT_CONFIG, ...parsed.config };
+            localStorage.setItem('flexdrop_config_v2', JSON.stringify(shopConfig));
+          }
+          if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+            products = parsed.products;
+            syncSelectedSizes();
+            saveProductsToStorage();
+          }
+          applyConfigToDOM();
+          renderAdminProductsList();
+          showToast('Дані магазину успішно відновлено!');
+        } catch (err) {
+          showToast('Помилка читання JSON-файлу');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 12. СПЛИВАЮЧЕ ПОВІДОМЛЕННЯ (TOAST)
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      box.textContent = message;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2500);
+    }
+
+    // 13. ФІЛЬТРИ, ПОШУК ТА СОРТУВАННЯ
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('active', 'bg-brand-black', 'text-white');
+          b.classList.add('bg-white', 'text-brand-black');
+        });
+        btn.classList.add('active', 'bg-brand-black', 'text-white');
+        btn.classList.remove('bg-white', 'text-brand-black');
+
+        activeCategory = btn.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortMode = e.target.value;
+      renderCatalog();
+    });
+
+    function resetFilters() {
+      activeCategory = 'all';
+      searchQuery = '';
+      sortMode = 'default';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'default';
+
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        if (b.dataset.cat === 'all') {
+          b.classList.add('active', 'bg-brand-black', 'text-white');
+          b.classList.remove('bg-white', 'text-brand-black');
+        } else {
+          b.classList.remove('active', 'bg-brand-black', 'text-white');
+          b.classList.add('bg-white', 'text-brand-black');
+        }
+      });
+
+      renderCatalog();
+    }
+
+    // Ініціалізація при завантаженні сторінки
+    window.addEventListener('DOMContentLoaded', () => {
+      applyConfigToDOM();
+    });
+  </script>
+</body>
+</html>
